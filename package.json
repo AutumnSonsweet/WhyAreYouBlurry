@@ -1,0 +1,37 @@
+{
+  "name": "why-are-you-blurry",
+  "version": "0.1.0",
+  "description": "Compress a picture to a fixed file size, and choose where it stays sharp.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "cli": "node src/cli/main.ts",
+    "check": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.ui.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@jsquash/jpeg": "^1.6.0",
+    "onnxruntime-web": "1.31.1",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24.19.4",
+    "@types/pngjs": "^6.0.5",
+    "typescript": "^7.0.2",
+    "vite": "8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <!--csp-->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>你怎么糊了</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./src/ui/style.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <!-- Below 1000 px wide (phone.ts): two rows on top, the tools at the bottom. Undo, redo and
+           export move into the first row, the marking tools and 选择主体 into the bottom bar. -->
+      <header class="mbar" id="mbar">
+        <div class="mrow" id="m-row">
+          <div class="menu">
+            <button type="button" class="menu-button" id="m-menu" aria-haspopup="menu" aria-expanded="false" aria-label="菜单">
+              <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14" /></svg>
+            </button>
+            <div class="menu-pop" role="menu" aria-label="菜单" hidden>
+              <button type="button" role="menuitem" data-command="open"><span>打开</span></button>
+              <button type="button" role="menuitem" data-command="paste"><span>从剪贴板粘贴</span></button>
+              <button type="button" role="menuitem" data-command="sample"><span>打开示例图</span></button>
+              <button type="button" role="menuitem" data-command="copy"><span>复制结果到剪贴板</span></button>
+              <button type="button" role="menuitem" data-command="info"><span>图片信息</span></button>
+              <button type="button" role="menuitem" data-command="close"><span>关闭图片</span></button>
+              <hr />
+              <button type="button" role="menuitem" data-command="rest"><span class="name">其余设为背景</span></button>
+              <button type="button" role="menuitem" data-command="swap"><span>主体和背景互换</span></button>
+              <button type="button" role="menuitem" data-command="delete"><span>删除选中的区域</span></button>
+              <button type="button" role="menuitem" data-command="clear"><span>清除所有标记</span></button>
+              <button type="button" role="menuitem" data-command="subject-settings"><span>选择主体的高级设置</span></button>
+              <hr />
+              <button type="button" role="menuitem" data-command="fit"><span>适应窗口</span></button>
+              <button type="button" role="menuitem" data-command="actual"><span>实际大小</span></button>
+              <hr />
+              <button type="button" role="menuitem" data-command="about"><span>关于</span></button>
+            </div>
+          </div>
+          <span class="mdoc" id="m-doc">你怎么糊了</span>
+        </div>
+        <button type="button" class="msum" id="m-sum" aria-expanded="false" aria-controls="side">
+          <b id="m-now">—</b><small>/ <span id="m-limit">100</span> <span id="m-unit">KB</span></small><span class="left" id="m-left"></span><span class="chev">区域<svg aria-hidden="true" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" /></svg></span>
+        </button>
+        <div class="mmeter" id="m-meter"></div>
+      </header>
+
+      <header class="titlebar">
+        <img class="mark" src="./favicon.svg" alt="" width="18" height="18" />
+        <span class="brand">你怎么糊了</span>
+        <nav class="menubar" aria-label="菜单">
+          <div class="menu">
+            <button type="button" class="menu-button" aria-haspopup="menu" aria-expanded="false">文件</button>
+            <div class="menu-pop" role="menu" aria-label="文件" hidden>
+              <button type="button" role="menuitem" data-command="open"><span>打开</span><kbd>Ctrl+O</kbd></button>
+              <button type="button" role="menuitem" data-command="paste"><span>从剪贴板粘贴</span><kbd>Ctrl+V</kbd></button>
+              <button type="button" role="menuitem" data-command="sample"><span>打开示例图</span></button>
+              <hr />
+              <button type="button" role="menuitem" data-command="export"><span>导出 JPEG</span><kbd>Ctrl+S</kbd></button>
+              <button type="button" role="menuitem" data-command="copy"><span>复制结果到剪贴板</span><kbd>Ctrl+C</kbd></button>
+              <hr />
+              <button type="button" role="menuitem" data-command="info"><span>图片信息</span></button>
+              <button type="button" role="menuitem" data-command="close"><span>关闭图片</span></button>
+            </div>
+          </div>
+          <div class="menu">
+            <button type="button" class="menu-button" aria-haspopup="menu" aria-expanded="false">编辑</button>
+            <div class="menu-pop" role="menu" aria-label="编辑" hidden>
+              <button type="button" role="menuitem" data-command="undo"><span>撤销</span><kbd>Ctrl+Z</kbd></button>
+              <button type="button" role="menuitem" data-command="redo"><span>重做</span><kbd>Ctrl+Y</kbd></button>
+              <hr />
+              <button type="button" role="menuitem" data-command="subject"><span>选择主体</span></button>
+              <button type="button" role="menuitem" data-command="rest"><span class="name">其余设为背景</span></button>
+              <button type="button" role="menuitem" data-command="swap"><span>主体和背景互换</span></button>
+              <hr />
+              <button type="button" role="menuitem" data-command="delete"><span>删除选中的区域</span><kbd>Delete</kbd></button>
+              <button type="button" role="menuitem" data-command="clear"><span>清除所有标记</span></button>
+            </div>
+          </div>
+          <div class="menu">
+            <button type="button" class="menu-button" aria-haspopup="menu" aria-expanded="false">查看</button>
+            <div class="menu-pop" role="menu" aria-label="查看" hidden>
+              <button type="button" role="menuitem" data-command="zoom-in"><span>放大</span><kbd>Ctrl++</kbd></button>
+              <button type="button" role="menuitem" data-command="zoom-out"><span>缩小</span><kbd>Ctrl+-</kbd></button>
+              <button type="button" role="menuitem" data-command="fit"><span>适应窗口</span><kbd>Ctrl+0</kbd></button>
+              <button type="button" role="menuitem" data-command="actual"><span>实际大小</span><kbd>Ctrl+1</kbd></button>
+              <button type="button" role="menuitemcheckbox" aria-checked="false" data-command="fullscreen"><span>全屏</span><kbd>F11</kbd></button>
+              <hr />
+              <button type="button" role="menuitemcheckbox" aria-checked="false" data-command="view-source"><span>查看原图</span></button>
+              <button type="button" role="menuitemcheckbox" aria-checked="false" data-command="view-plain"><span>对比标准 JPEG</span></button>
+              <button type="button" role="menuitemcheckbox" aria-checked="false" data-command="view-regions"><span>显示区域</span></button>
+              <button type="button" role="menuitemcheckbox" aria-checked="false" data-command="view-rate"><span>码率分布</span></button>
+            </div>
+          </div>
+          <div class="menu">
+            <button type="button" class="menu-button" aria-haspopup="menu" aria-expanded="false">帮助</button>
+            <div class="menu-pop" role="menu" aria-label="帮助" hidden>
+              <button type="button" role="menuitem" data-command="keys"><span>快捷键</span></button>
+              <button type="button" role="menuitem" data-command="notices"><span>第三方许可</span></button>
+              <button type="button" role="menuitem" data-command="about"><span>关于</span></button>
+            </div>
+          </div>
+        </nav>
+        <div class="quick">
+          <button type="button" class="qb" id="undo" data-command="undo" aria-label="撤销" disabled>
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7 5 3 9l4 4" /><path d="M3 9h9a5 5 0 0 1 0 10h-2" /></svg>
+          </button>
+          <button type="button" class="qb" id="redo" data-command="redo" aria-label="重做" disabled>
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m13 5 4 4-4 4" /><path d="M17 9H8a5 5 0 0 0 0 10h2" /></svg>
+          </button>
+        </div>
+        <span class="docname" id="docname"></span>
+      </header>
+
+      <div class="ribbon" id="ribbon" role="toolbar" aria-label="工具">
+        <section class="grp" aria-label="标记">
+          <div class="in">
+            <button type="button" class="tb" data-tool="focus" aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 22 22"><circle cx="11" cy="11" r="3.5" /><path d="M11 2v4M11 16v4M2 11h4M16 11h4" /></svg>主体
+            </button>
+            <div class="split" id="background">
+              <button type="button" class="tb" data-tool="background" aria-pressed="false">
+                <svg aria-hidden="true" viewBox="0 0 22 22"><path d="M11 3c3.5 4.5 6 7 6 10a6 6 0 0 1-12 0c0-3 2.5-5.5 6-10z" /></svg>背景<span class="sub" id="m-method"><i></i><span></span><svg aria-hidden="true" viewBox="0 0 10 10"><path d="M2 6l3-3 3 3" /></svg></span>
+              </button>
+              <button type="button" class="pick" id="method-more" aria-haspopup="true" aria-expanded="false" aria-controls="method-pop">
+                <span class="pick-now"><i></i><span id="method-now"></span></span><svg class="arrow" aria-hidden="true" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" /></svg>
+              </button>
+            </div>
+            <button type="button" class="tb" data-tool="eraser" aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 22 22"><path d="M4 14l8-9 6 5-8 9H7z" /></svg>橡皮擦
+            </button>
+          </div>
+          <small>标记</small>
+        </section>
+        <section class="grp brush" aria-label="画笔">
+          <div class="in col">
+            <div class="row">
+              <span class="lab">形状</span><button type="button" class="dd" id="shape-more" aria-haspopup="true" aria-expanded="false" aria-controls="shape-pop"><span class="dd-now" id="shape-now"></span><svg class="arrow" aria-hidden="true" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" /></svg></button>
+            </div>
+            <label class="row" id="size-row">
+              <span class="lab">大小</span><input type="range" id="size-range" min="0" max="1000" step="1" value="500" /><output id="size-out">120 px</output>
+            </label>
+          </div>
+          <small>画笔</small>
+        </section>
+        <section class="grp auto" aria-label="自动">
+          <div class="in">
+            <div class="split">
+              <button type="button" class="tb" id="subject" data-command="subject">
+                <svg aria-hidden="true" viewBox="0 0 22 22"><path d="M7 19c0-4 1.5-6 4-6s4 2 4 6M11 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" /><path d="M3 7V3h4M19 7V3h-4M3 15v4h4M19 15v4h-4" stroke-dasharray="2 1.5" /></svg>选择主体
+              </button>
+              <button type="button" class="drop" id="subject-more" aria-label="选择主体的高级设置" aria-haspopup="dialog" aria-expanded="false">
+                <svg aria-hidden="true" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" /></svg>
+              </button>
+            </div>
+            <button type="button" class="tb" id="rest" data-command="rest">
+              <svg aria-hidden="true" viewBox="0 0 22 22"><rect x="3" y="3" width="16" height="16" rx="1" stroke-dasharray="2 1.5" /><circle cx="11" cy="11" r="4" /></svg><span class="name">其余设为背景</span>
+            </button>
+          </div>
+          <small>自动</small>
+        </section>
+        <section class="grp" aria-label="视图">
+          <div class="in grid2 wide">
+            <button type="button" class="sb" data-view="source" aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M1.5 9s3-5 7.5-5 7.5 5 7.5 5-3 5-7.5 5-7.5-5-7.5-5z" /><circle cx="9" cy="9" r="2" /></svg>查看原图
+            </button>
+            <button type="button" class="sb" data-view="plain" aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 18 18"><rect x="2" y="3" width="6" height="12" /><rect x="10" y="3" width="6" height="12" /></svg>对比标准 JPEG
+            </button>
+            <button type="button" class="sb" data-view="regions" aria-pressed="true">
+              <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M2 5h14M2 9h14M2 13h14" stroke-dasharray="3 2" /></svg>显示区域
+            </button>
+            <button type="button" class="sb" data-view="rate" aria-pressed="false">
+              <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M2 2h4v4H2zM6 6h4v4H6zM11 2h5v4h-5zM2 11h4v5H2zM11 11h5v5h-5z" /></svg>码率分布
+            </button>
+          </div>
+          <small>视图</small>
+        </section>
+        <div class="grp go">
+          <button type="button" class="save" id="export" data-command="export">导出 JPEG</button>
+        </div>
+      </div>
+
+      <div class="mid">
+        <div class="stage" id="stage">
+          <canvas id="canvas" aria-label="画布"></canvas>
+          <canvas id="tint" aria-hidden="true"></canvas>
+          <canvas id="over" aria-hidden="true"></canvas>
+          <canvas id="ink" aria-hidden="true"></canvas>
+          <div class="cursor" id="cursor" hidden></div>
+          <div class="probe" id="probe" hidden></div>
+          <div class="empty" id="empty" hidden>
+            <p class="empty-title drag-hint">把图片拖到这里</p>
+            <p class="drag-hint">也可以 <button type="button" class="link" data-command="open">打开图片</button>，或按 Ctrl+V 粘贴</p>
+            <p class="mempty"><button type="button" class="btn" data-command="open">打开图片</button></p>
+            <p><button type="button" class="link" data-command="sample">打开示例图</button></p>
+          </div>
+          <div class="dropmark" id="dropmark" hidden>松开即可打开</div>
+          <div class="legend2" id="legend" hidden>
+            <b>码率分布</b>
+            <div class="scale"><span>0</span><i id="legend-scale"></i><span id="legend-top"></span></div>
+          </div>
+          <div class="toast" id="toast" role="status" data-float hidden></div>
+          <!-- Below 1000 px: the panel's notes and the computation show here (phone.ts). -->
+          <div class="mnote" id="m-note" data-float><p class="mtip" id="m-hint"></p></div>
+          <div class="corner" data-float>
+            <button type="button" class="orig" data-view="source" aria-pressed="false" aria-label="查看原图（按住）">
+              <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M1.5 9s3-5 7.5-5 7.5 5 7.5 5-3 5-7.5 5-7.5-5-7.5-5z" /><circle cx="9" cy="9" r="2" /></svg>原图
+            </button>
+            <fieldset class="zoom" id="zoom" aria-label="缩放">
+              <button type="button" data-command="zoom-out" aria-label="缩小"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8h10" /></svg></button>
+              <button type="button" class="zoom-now" id="zoom-now" data-command="zoom-toggle"></button>
+              <button type="button" data-command="zoom-in" aria-label="放大"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 8h10M8 3v10" /></svg></button>
+              <button type="button" class="word" data-command="fit">适应窗口</button>
+              <button type="button" class="word" data-command="actual">100%</button>
+            </fieldset>
+          </div>
+        </div>
+
+        <aside class="side" id="side" aria-label="文件大小">
+          <!-- What scrolls; the note under it takes room from it instead of covering it. -->
+          <div class="side-scroll" id="side-scroll">
+            <div class="tgt">
+              <label for="target">目标大小</label>
+              <div class="target-field">
+                <select id="target">
+                  <option value="20000">20 KB</option>
+                  <option value="50000">50 KB</option>
+                  <option value="100000" selected>100 KB</option>
+                  <option value="200000">200 KB</option>
+                  <option value="500000">500 KB</option>
+                  <option value="1000000">1 MB</option>
+                  <option value="2000000">2 MB</option>
+                  <option value="custom">自定义</option>
+                </select>
+                <span class="custom" id="custom" hidden><input id="target-custom" inputmode="decimal" autocomplete="off" aria-label="自定义目标大小，单位 KB" /><span>KB</span></span>
+                <span class="field-error" id="target-error" role="alert" hidden>填 1 以上的数字，单位 KB</span>
+              </div>
+              <label for="size">输出尺寸</label>
+              <div class="size-field">
+                <span class="percent"><input id="size" inputmode="decimal" autocomplete="off" /><span>%</span></span>
+                <output id="size-px" for="size"></output>
+                <span class="field-error" id="size-error" role="alert" hidden></span>
+                <fieldset class="size-picks" aria-label="输出尺寸">
+                  <button type="button" data-size="auto">自动</button>
+                  <button type="button" data-size="100">100%</button>
+                  <button type="button" data-size="75">75%</button>
+                  <button type="button" data-size="50">50%</button>
+                  <button type="button" data-size="25">25%</button>
+                </fieldset>
+              </div>
+            </div>
+            <div class="source"><span id="source-size"></span><span id="saved"></span></div>
+            <div class="big">
+              <span id="now">—</span> <small>/ <span id="limit">100</span> <span id="limit-unit">KB</span></small><span class="left" id="left"></span>
+            </div>
+            <div class="meter2" id="meter"></div>
+            <div class="busy" id="busy"><i></i><span id="busy-text"></span><button type="button" class="link" id="cancel" data-command="cancel" hidden>取消</button></div>
+            <details class="more" id="more" open>
+              <summary>区域</summary>
+              <div class="rt" id="table"></div>
+              <!-- What the row picked in the table can be changed to; panel.ts puts it under that row. -->
+              <div class="re" id="row-edit" hidden>
+                <button type="button" class="dd" id="row-method" aria-haspopup="true" aria-expanded="false" aria-controls="row-method-pop">
+                  <span class="dd-now" id="row-method-now"><i></i><span></span></span><svg class="arrow" aria-hidden="true" viewBox="0 0 10 10"><path d="M2 4l3 3 3-3" /></svg>
+                </button>
+                <fieldset class="seg2" id="row-fill" aria-label="填充">
+                  <label><input type="radio" name="row-fill" value="solid" /><span>纯色</span></label>
+                  <label><input type="radio" name="row-fill" value="inpaint" /><span>平滑填充</span></label>
+                </fieldset>
+                <input type="color" id="row-color" aria-label="颜色" />
+                <button type="button" class="btn" id="row-delete" data-command="delete">删除</button>
+                <label class="row" id="row-strength-row">
+                  <span class="lab">强度</span><input type="range" id="row-strength" min="10" max="100" step="5" /><output id="row-strength-out"></output>
+                </label>
+              </div>
+              <div id="cmp-box" hidden>
+                <h4>与标准 JPEG 对比 <small id="cmp-note"></small></h4>
+                <table class="cmp" id="cmp"></table>
+              </div>
+              <div class="views" id="m-views"></div>
+              <p class="exported" id="exported" hidden></p>
+              <!-- biome-ignore lint/a11y/useValidAnchor: hidden until commands.ts knows the address. -->
+              <p class="sr" id="sr" hidden>分辨率不够？用 <a id="sr-link">即兴超分</a> 放大图片</p>
+            </details>
+          </div>
+          <div class="info" id="info" hidden><p id="info-text"></p><button type="button" class="link" id="info-action" data-command="" hidden></button></div>
+        </aside>
+
+        <!-- Below 1000 px: all the settings of the tool in use, over the canvas (phone.ts). -->
+        <section class="sheet" id="m-sheet" aria-labelledby="m-sheet-name" hidden>
+          <div class="sheet-h"><b id="m-sheet-name"></b><span id="m-sheet-how"></span></div>
+          <div class="sheet-method" id="m-sheet-method"></div>
+          <div class="sheet-rest" id="m-sheet-rest"></div>
+          <p class="cap">画笔</p>
+          <div id="m-sheet-shape"></div>
+          <div id="m-sheet-brush"></div>
+        </section>
+      </div>
+
+      <footer class="status" id="status">
+        <span class="st-hint" id="st-hint"></span>
+        <span id="st-src"></span>
+        <span id="st-out"></span>
+        <span id="st-size"></span>
+      </footer>
+
+      <nav class="mtools" id="m-tools" aria-label="标记">
+        <span class="msep" id="m-sep"></span>
+        <button type="button" class="tb msize" id="m-size" aria-expanded="false" aria-controls="m-sheet">
+          <span class="dot" aria-hidden="true"><i></i></span><span id="m-size-px"></span><span class="sub">大小</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="pop pull" id="method-pop" hidden>
+      <div class="method-box" id="method-box">
+        <div class="list" role="menu" aria-label="背景的方式">
+          <button type="button" role="menuitemradio" aria-checked="false" data-method="blur"><i></i><span>模糊</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-method="smooth"><i></i><span>保边平滑</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-method="coarse"><i></i><span>粗量化</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-method="mosaic"><i></i><span>马赛克</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-method="cover"><i></i><span>遮挡</span></button>
+        </div>
+        <details class="advanced" id="advanced">
+          <summary><svg aria-hidden="true" viewBox="0 0 10 10"><path d="M4 2l3 3-3 3" /></svg>高级</summary>
+          <div class="options">
+            <label class="row" id="strength-row">
+              <span class="lab">强度</span><input type="range" id="strength" min="10" max="100" step="5" value="100" /><output id="strength-out">100%</output>
+            </label>
+            <div class="row away" id="fill-row">
+              <fieldset class="seg2" aria-label="填充">
+                <label><input type="radio" name="fill" value="solid" /><span>纯色</span></label>
+                <label><input type="radio" name="fill" value="inpaint" /><span>平滑填充</span></label>
+              </fieldset>
+              <input type="color" id="color" value="#000000" aria-label="颜色" />
+            </div>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="pop pull" id="row-method-pop" hidden>
+      <div class="list" id="row-methods" role="menu" aria-label="方式">
+        <button type="button" role="menuitemradio" aria-checked="false" data-row-method="blur"><i></i><span>模糊</span></button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-row-method="smooth"><i></i><span>保边平滑</span></button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-row-method="coarse"><i></i><span>粗量化</span></button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-row-method="mosaic"><i></i><span>马赛克</span></button>
+      </div>
+    </div>
+
+    <div class="pop pull" id="shape-pop" hidden>
+      <div class="list" id="shapes" role="menu" aria-label="形状">
+        <button type="button" role="menuitemradio" aria-checked="false" data-shape="brush">
+          <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M3 15c2 0 3-1 3-3l7-8 2 2-8 7c-1 0-1 2-4 2z" /></svg><span>画笔</span><kbd>B</kbd>
+        </button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-shape="lasso">
+          <svg aria-hidden="true" viewBox="0 0 18 18"><path d="M5 13C2 11 2 6 6 4s9-1 10 2-3 6-7 6c-2 0-3 1-3 2s1 2 2 2" /></svg><span>套索</span><kbd>L</kbd>
+        </button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-shape="rect">
+          <svg aria-hidden="true" viewBox="0 0 18 18"><rect x="3" y="4" width="12" height="10" /></svg><span>矩形</span><kbd>M</kbd>
+        </button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-shape="ellipse">
+          <svg aria-hidden="true" viewBox="0 0 18 18"><ellipse cx="9" cy="9" rx="6.5" ry="5" /></svg><span>椭圆</span><kbd>Shift+M</kbd>
+        </button>
+      </div>
+    </div>
+
+    <div class="pop pull" id="subject-pop" role="dialog" aria-label="选择主体的高级设置" hidden>
+      <h3>选择主体用的模型</h3>
+      <label class="choice"><input type="radio" name="model" value="eraser" checked /><span><b>Eraser</b><small>内置</small></span></label>
+      <label class="choice"><input type="radio" name="model" value="rmbg14" /><span><b>RMBG-1.4</b><small id="rmbg-note"></small></span></label>
+      <div class="download" id="download" hidden>
+        <div class="progress"><i id="download-bar"></i></div>
+        <p id="download-text"></p>
+        <button type="button" class="btn" id="download-go">下载</button>
+      </div>
+      <p class="pop-foot" id="backend-note"></p>
+    </div>
+
+    <div class="pop dialog" id="info-dialog" role="dialog" aria-label="图片信息" hidden>
+      <h3>图片信息</h3>
+      <table class="facts" id="facts"></table>
+      <button type="button" class="btn" data-close>关闭</button>
+    </div>
+
+    <div class="pop dialog" id="keys" role="dialog" aria-label="快捷键" hidden>
+      <h3>快捷键</h3>
+      <table class="facts" id="key-list"></table>
+      <button type="button" class="btn" data-close>关闭</button>
+    </div>
+
+    <div class="pop dialog" id="about" role="dialog" aria-label="关于" hidden>
+      <h3>你怎么糊了 <!--version--></h3>
+      <p>把图片压到指定大小的 JPEG。</p>
+      <p>图片不上传，只保存在这个浏览器里。</p>
+      <p><a href="./third-party-notices.txt" target="_blank">第三方许可</a></p>
+      <p><a href="https://github.com/AutumnSonsweet/WhyAreYouBlurry" target="_blank">源代码</a></p>
+      <button type="button" class="btn" data-close>关闭</button>
+    </div>
+
+    <input type="file" id="file" accept="image/*" hidden />
+    <script type="module" src="./src/ui/main.ts"></script>
+  </body>
+</html>

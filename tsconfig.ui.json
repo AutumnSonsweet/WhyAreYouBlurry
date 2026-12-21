@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vite/client"]
+  },
+  "include": [
+    "src/ui",
+    "src/worker/browser",
+    "tests/ui",
+    "tests/e2e",
+    "vite.config.ts",
+    "playwright.config.ts"
+  ],
+  "exclude": []
+}
