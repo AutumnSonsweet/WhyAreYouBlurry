@@ -5,6 +5,7 @@
 
 import { canDecodeInWorker, resizedByArea } from '../worker/browser/canvas.ts';
 import type { Backend, RunReply, RunRequest } from '../worker/browser/subject-worker.ts';
+import { again } from './again.ts';
 import { $ } from './dom.ts';
 import { Drop } from './drops.ts';
 
@@ -412,7 +413,7 @@ export class SubjectPicker {
     let file: ArrayBuffer | null = null;
     if (this.held !== key) {
       try {
-        file = await fetchModel(variant, () => {});
+        file = await again(() => fetchModel(variant, () => {}));
       } catch (error) {
         return {
           type: 'failed',

@@ -3,6 +3,7 @@
 
 import { EditLog } from '../app/edit-log.ts';
 import type { SessionOptions } from '../session.ts';
+import { again } from './again.ts';
 import { $ } from './dom.ts';
 import { renderAll, renderBusy } from './draw.ts';
 import { drawAnew, exportedLine, refresh } from './edits.ts';
@@ -110,13 +111,11 @@ async function decode(turn: number, file: Blob, name: string, restore?: Restore)
 /** Opens the sample picture; `aloud`: says so if that fails. */
 export async function openSample(aloud = true): Promise<void> {
   const isLast = begin();
-  let file: Blob | null = null;
-  try {
+  const file = await again(async () => {
     const response = await fetch(SAMPLE.url);
-    if (response.ok) file = await response.blob();
-  } catch {
-    // No connection.
-  }
+    if (!response.ok) throw new Error(`${response.status}`);
+    return response.blob();
+  }).catch(() => null);
   if (!isLast()) return;
   if (file) await open(isLast, file, SAMPLE.name);
   else {

@@ -178,6 +178,14 @@ test('the sample picture, coming late, does not take the place of one opened', a
   expect(problems).toEqual([]);
 });
 
+test('a sample picture that does not come at first is asked for again', async ({ page }) => {
+  let asked = 0;
+  await page.route('**/sample/**', (route) => (++asked < 3 ? route.abort() : route.continue()));
+  await page.goto('./');
+  await named(page, '合照.jpg');
+  expect(asked).toBe(3);
+});
+
 test('a slow or failing sample picture says so', async ({ page }) => {
   let go = () => {};
   const gate = new Promise<void>((resolve) => {
